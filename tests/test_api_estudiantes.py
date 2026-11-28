@@ -52,3 +52,14 @@ def test_datos_invalidos_devuelven_422(api_url, estudiante_valido, campo, valor,
     r = requests.post(api_url, json=estudiante_valido, timeout=TIMEOUT)
     assert r.status_code == 422
     assert r.json()["errores"][campo] == mensaje
+
+
+def test_no_permitir_correo_duplicado(api_url, estudiante_creado, estudiante_valido):
+    respuesta = requests.post(
+        api_url,
+        json=estudiante_valido,
+        timeout=TIMEOUT
+    )
+
+    assert respuesta.status_code == 409
+    assert respuesta.json()["errores"]["correo"] == "El correo ya esta registrado"
